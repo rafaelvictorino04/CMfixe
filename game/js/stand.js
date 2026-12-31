@@ -16,10 +16,7 @@ export const CATEGORIAS = [
   ['Jipes', ['ceifeira', 'wrangler', 'landcruiser', 'javali', 'x6', 'range', 'cayenne', 'g63', 'urus']],
   ['Supercarros', ['aguia', 'f458', 'huracan', 'ferrari', 'mclaren', 'lambo', 'sf90', 'f40', 'veyron', 'bugatti']],
   ['Motas', ['zorra', 'vespa', 'zorra125', 'pcx', 'mt07', 'gs1250', 'r1', 'panigale']]].map(([n, L]) => [n, L.filter(t => TYPES[t])]);
-// As montras por estilo apontam para os mesmos modelos e preços.
-const modelos=CATEGORIAS.flatMap(c=>c[1]);
-for(const estilo of ['Drift','Velocidade','Aderência'])
-  CATEGORIAS.push([estilo,modelos.filter(type=>perfil({type,t:TYPES[type]})===estilo)]);
+
 const BRANCO = new THREE.Color(0xf4f6ff), CINZA = new THREE.Color(0x9a9da2), eur = n => n.toLocaleString('pt-PT', { useGrouping: 'always' }) + ' €', FRASES = ['Anda à vontade, que ver não paga.', 'Esse ali entrou ontem, está impecável.', 'Aqui não se vende gato por lebre.', 'Queres ver o catálogo? Chega aqui ao balcão.'];
 const el = (n, c, t, p) => { const e = document.createElement(n); if (c) e.className = c; if (t !== undefined) e.textContent = t; if (p) p.append(e); return e; };
 const toca = (b, f) => b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); f(e); });

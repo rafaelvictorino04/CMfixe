@@ -1,6 +1,7 @@
 // Escalar muros e telhados, deitar-se no chão e render-se.
 // O mundo (world.js) guarda a altura de cada muro; w.beira diz se há algum à frente a que se possa deitar a mão e w.chao o que se pisa, contando com muros e telhados.
 import { THREE, clamp, lerp, damp, wrap } from './util.js';
+import { caixaCarro,localCarro } from './conducao.js';
 import { sm } from './movimento.js';
 
 const MEIO = 1.25, GALGA = .14;   // muros até esta altura passam-se com uma mão em cima; a que distância do cimo passa a anca
@@ -21,9 +22,33 @@ function galga(G, a, q) {
     P.air = P.vy = P.prep = P.cai = P.agacha = P.baixo = P.baixa = P.torso = P.recarga = 0; P.vx = P.vz = P.anim = 0; P.setPose('galga'); return true;
   } return false;
 }
+// Galgar um carro que está parado, com raio orientado na caixa deformada.
+export function saltaCarro(G,a){
+  const P=G.P,w=G.w;if(P.air||P.baixo||P.rola||P.nada||P.trepa||G.busy)return false;
+  const dx=Math.sin(a),dz=Math.cos(a);let melhor=null;
+  for(const v of [...G.cars,...G.online.cars]){
+    if(v.t.bike||v.t.trator||v.t.van||v.speed>1.3||Math.abs(P.y-v.y)>.65)continue;
+    const B=caixaCarro(v),p=localCarro(v,P.x,P.z),q=localCarro(v,P.x+dx,P.z+dz),X=q.x-p.x,Z=q.z-p.z;
+    let perto=-Infinity,longe=Infinity;
+    for(const [x,k,min,max] of [[p.x,X,-B.esq,B.dir],[p.z,Z,-B.tras,B.frente]]){
+      if(Math.abs(k)<1e-5){if(x<min||x>max){perto=Infinity;break;}continue;}
+      const u=(min-x)/k,t=(max-x)/k;perto=Math.max(perto,Math.min(u,t));longe=Math.min(longe,Math.max(u,t));
+    }
+    if(perto<-.16||perto>.9||longe<perto||longe>3.9||melhor&&perto>=melhor.perto)continue;
+    const D=longe+.55,lx=P.x+dx*D,lz=P.z+dz*D,ly=w.chao(lx,lz,P.y+.4);
+    if(Math.abs(ly-P.y)>.7||w.push(lx,lz,.34,ly+.23).n||w.ray(P.x,P.z,lx,lz,v.y+B.H+.22,v.y+B.H+.22)<.97)continue;
+    if([...G.cars,...G.online.cars].some(c=>c!==v&&G.carPush(c,{x:lx,y:ly,z:lz},.28)))continue;
+    melhor={v,B,perto,longe,D,lx,lz,ly};
+  }
+  if(!melhor)return false;
+  const {v,B,perto,longe,D,lx,lz,ly}=melhor,top=v.y+B.H,g=1;
+  const mao=new THREE.Matrix4().makeRotationY(a).setPosition(P.x+dx*(perto+.25)+dz*.26,top,P.z+dz*(perto+.25)-dx*.26);
+  P.trepa={galga:1,carro:v,g,t:0,dur:.76+D*.12,x0:P.x,y0:P.y,z0:P.z,h0:P.h,h:a,h1:a,top,lx,lz,ly,cai:false,vx:dx*2.9,vz:dz*2.9,mao,entra:Math.max(.22,perto/D),sai:Math.min(.86,longe/D)};
+  P.air=P.vy=P.prep=P.cai=P.agacha=P.baixo=P.baixa=P.torso=P.recarga=0;P.vx=P.vz=P.anim=0;P.setPose('galga');return true;
+}
 function passaMuro(G, dt) {
   const P = G.P, T = P.trepa, a = T.t; if (P.pose !== 'galga') { P.trepa = P.agarra = P.agarra2 = null; return; } T.t += dt / T.dur; const u = Math.min(1, T.t), som = (t, k, v) => { if (a < t && u >= t) G.snd.sfx(k, v); }; som(.05, 'step'); som(.24, 'roca', .7); som(.9, 'step');
-  const s = lerp(u, sm(0, 1, u), .4); P.x = lerp(T.x0, T.lx, s); P.z = lerp(T.z0, T.lz, s); P.y = lerp(lerp(T.y0, Math.max(T.top + GALGA - .9, Math.min(T.y0, T.ly)), sm(.08, .4, u)), T.ly, sm(.58, .92, u)); P.h = T.h0 + wrap(T.h - T.h0) * sm(0, .2, u) + wrap(T.h1 - T.h) * sm(.6, 1, u); P.tr = u; T.anca = T.top + GALGA - P.y;
+  const s = lerp(u, sm(0, 1, u), .4); P.x = lerp(T.x0, T.lx, s); P.z = lerp(T.z0, T.lz, s); P.y = T.carro?lerp(lerp(T.y0,T.top+.04,sm(.04,.33,u)),T.ly,sm(.68,.98,u)):lerp(lerp(T.y0, Math.max(T.top + GALGA - .9, Math.min(T.y0, T.ly)), sm(.08, .4, u)), T.ly, sm(.58, .92, u)); P.h = T.h0 + wrap(T.h - T.h0) * sm(0, .2, u) + wrap(T.h1 - T.h) * sm(.6, 1, u); P.tr = u; T.anca = T.top + GALGA - P.y;
   const e = T.mao.elements; P.agarra = { g: T.g, obj: T.mao, k: 'muro', alvo: [e[12], e[13] + .03, e[14]], w: sm(.05, .24, u) * (1 - sm(.12, .42, (P.x - e[12]) * Math.sin(T.h) + (P.z - e[14]) * Math.cos(T.h))), polo: [T.g * .8, .1, -.6] };
   if (u >= 1) { P.trepa = P.agarra = P.agarra2 = null; P.setPose(null); P.vx = T.vx; P.vz = T.vz; P.anim = Math.hypot(T.vx, T.vz); P.phase = T.g > 0 ? Math.PI : 0; P.corre = 0; if (T.cai) { P.air = 1; P.vy = -1; P.alto = P.y; P.lado = -T.g; } else { P.cai = .3; P.forca = .35; } }
 }

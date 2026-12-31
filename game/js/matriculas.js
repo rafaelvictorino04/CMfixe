@@ -38,9 +38,16 @@ export class Matriculas {
   }
   // matrícula própria (carros comprados): ocupa um dos oito lugares do fim, o que não se usa há mais tempo
   lugar(v) { const p = v.dono?.[2]; if (!p) return indice(v); const L = this.livres; if (L.has(p)) { const i = L.get(p); L.delete(p); L.set(p, i); return i; } let i = FIXAS + L.size; if (L.size >= COL * LIN - FIXAS) { const k = L.keys().next().value; i = L.get(k); L.delete(k); } L.set(p, i); this.pinta(this.g, i, { t: p.replaceAll('-', ' ') }); this.t.needsUpdate = true; return i; }
-  poe(v, M, qual) { const P = v.t.ch; if (!P || this.m.count >= this.max) return; const i = this.lugar(v), k = this.m.count++; this.m.setMatrixAt(k, X.multiplyMatrices(M, P[qual])); this.o.setXY(k, i % this.COL, Math.floor(i / this.COL)); }
+  poe(v, M, qual) { const P = v.t.ch; if (!P || this.m.count >= this.max) return; const base=P[qual], dano=v.t.bike?0:(v.chapa?.[qual]||0)/100;
+    if(dano>.88) return; // colisão severa arranca a chapa
+    const i = this.lugar(v), k = this.m.count++;
+    if(dano>0){ const {x,y,z}=pos.setFromMatrixPosition(base), f=smooth(1,2,Math.abs(z))*(1-smooth(.85,1.38,y))*dano, vinco=Math.sin(y*26+z*7+x*5);
+      X.multiplyMatrices(M,base).multiply(D.makeTranslation(0,f*(.125+.072*vinco),-f*(.46+.063*vinco))).multiply(D.makeRotationZ(dano*.3*(qual?-1:1)));
+    } else X.multiplyMatrices(M,base);
+    this.m.setMatrixAt(k,X); this.o.setXY(k, i % this.COL, Math.floor(i / this.COL)); }
   acaba() { const m = this.m; m.visible = m.count > 0; if (m.count) m.instanceMatrix.needsUpdate = this.o.needsUpdate = true; }
 }
-const X = new THREE.Matrix4();
+const X = new THREE.Matrix4(), D=new THREE.Matrix4(), pos=new THREE.Vector3();
+const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 // onde ficam as duas chapas num modelo: encostadas à carroçaria, com a mesma inclinação
 export const sitioChapas = (c, m) => ['f', 't'].map((vista, i) => { const y = m.chapa[i], s = c.sitioDe(vista, 0, y), a = c.sitioDe(vista, 0, y + .04), b = c.sitioDe(vista, 0, y - .04), k = i ? -1 : 1, dz = (a.p[2] - b.p[2]) * k, dy = a.p[1] - b.p[1], inc = Math.max(-.5, Math.min(.35, Math.atan2(dz, dy))); const z = Math.max(a.p[2] * k - .04 * Math.sin(inc), b.p[2] * k + .04 * Math.sin(inc), s.p[2] * k) + .006 + (m.chapaFora?.[i] || 0); return new THREE.Matrix4().makeRotationY(i ? Math.PI : 0).setPosition(0, y, z * k).multiply(new THREE.Matrix4().makeRotationX(inc)); });

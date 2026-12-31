@@ -1,3 +1,4 @@
+import { vaoOficina,oficinaFuros,montaPorta } from './oficinaPorta.js';
 import { w, H, BT, DT, FT, P3, sg, pole, beam, chao } from './places.js';
 import { COR as C } from './houses.js';
 import { rgb, lerp, hash, TAU } from './util.js';
@@ -14,11 +15,12 @@ const FORA = { skip: 1, open: 1, nof: [0, 1, 2, 3, 4, 5, 6, 7, 8] }, NAVE = (alt
 const AMAR = rgb(0xe2b128), BORR = rgb(0x1b1d20), BORRC = rgb(0x2d3136), ACOE = rgb(0x4a545d), VERDE = rgb(0x2e8555), LUZ = (c, l) => [c[0], c[1], c[2], 1 - l];
 export const FABRICAS = {
   3546: FORA, 3384: FORA, 2166: FORA, 2167: FORA, 2172: FORA, 3542: NAVE(10.4), 3537: NAVE(9.6), 3533: NAVE(9.8), 3540: NAVE(6), 3541: NAVE(6), 3536: NAVE(3.4, BRANCO, LISO, { roof: 'flat' }), 3543: NAVE(3.6, BRANCO, LISO, { roof: 'flat' }), 3544: NAVE(3.6, BRANCO, LISO, { roof: 'flat' }), 3545: NAVE(5, BRANCO, LISO, { roof: 'flat' }), 3538: NAVE(3.4, BRANCO, LISO, { roof: 'flat' }), 3539: NAVE(3.4, BRANCO, LISO, { roof: 'flat' }),
-  2171: NAVE(7.6, rgb(0x9b9ea0), LISO), 3548: NAVE(7.4, CREME, 1), 3549: NAVE(7, BRANCO, CHAPA), 3534: NAVE(5.4, rgb(0xe6e6e2), LISO)
+  2171: NAVE(7.6, rgb(0x9b9ea0), LISO,{furos:(f,i)=>oficinaFuros(f,i,2171)}), 3548: NAVE(7.4, CREME, 1), 3549: NAVE(7, BRANCO, CHAPA), 3534: NAVE(5.4, rgb(0xe6e6e2), LISO)
 };
 
 // antes de construir: a Rua A 3 continua até à estrada de terra, as árvores e o passeio do lado da Promayor dão lugar aos lugares em espinha
 export function preparaFabricas(T) {
+  if(!T.shops.some(s=>s[0]==='João Cabaço'))T.shops.push(['João Cabaço','o',2171,2,104,46]);
   eixosA(); const no = T.nodes.findIndex(n => n && Math.hypot(n[0] - 8906, n[1] + 13541) < 3), r = T.roads.find(q => q[7][0] === 7613 && q[7][1] === -12318); if (no >= 0 && r) { r[0] = no; r[7] = [8906, -13541, ...r[7]]; } for (const q of T.roads) { const [u, v] = Q.uv(q[7][0] / 10, q[7][1] / 10); if (q[2] === 'residential' && q[9] === 0x958c81 && u > -45 && u < 320 && v > -100 && v < 9) q[9] = 0x7f756a; }
   const cx = R => { let x = T.x0, z = T.z0, a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let i = 0; i < R.length; i += 2) { x += R[i] / T.q; z += R[i + 1] / T.q; const [u, v] = Q.uv(x, z); a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); d = Math.max(d, v); } return [a, b, c, d]; };
   const tira = R => { const [a, b, c, d] = cx(R); return c > -4 && d < 13 && a > -6 && b < 44 || a > -27 && b < (c > -95 ? 178 : 168) && c > -105 && d < -91; }; T.pav = T.pav.filter(q => !tira(q[2])); T.kerb = T.kerb.filter(q => !tira(q));
@@ -336,10 +338,32 @@ function vizinhos() {
   for (const id of [3542, 3537, 3533, 3540, 3541, 3536, 3534]) { const b = w.B[id]; if (!b) continue; for (const f of b.F) { if (f.L < 3) continue; const [, nv] = [f.nx * .7249 + f.nz * -.6889, f.nx * .6889 + f.nz * .7249], t = b.eave; f.box(BT, 0, f.L, t - .1, t + .14, 0, .1, id === 3534 ? rgb(0xc9c9c4) : AZULV, 'ftb'); const g = Math.max(f.gy(.5), f.gy(f.L - .5)); if (id === 3534 || id === 3536) { for (let u = 3; u < f.L - 2; u += 5) janela(f, u, g + 1.5, 1.4, .8, rgb(0xd9dbda)); continue; } if (nv > .8 && f.L > 20) { f.wall(0, f.L, g - 1, g - 1, t - .1, t - .1, .03, BRANCO, LISO, { gy: g }); for (let u = 4, i = 0; u < f.L - 3; u += 3.6, i++) { if (i % 6 === 5) { portao(f, u - 1.4, u + 1.8, g, 3.6, rgb(0xb9bfc2), { meio: 1, d: .06 }); continue; } janela({ __proto__: f, x: (a, d = 0) => f.x(a, d + .04), z: (a, d = 0) => f.z(a, d + .04) }, u, g + 5.4, 1.5, 1.2, AZULV, { vidro: VIDRO }); if (i % 2) janela({ __proto__: f, x: (a, d = 0) => f.x(a, d + .04), z: (a, d = 0) => f.z(a, d + .04) }, u, g + 1.3, 1.3, 1.2, AZULV, { vidro: VIDRO }); } } else if (nv < -.8 && f.L > 20) { for (let u = 5; u < f.L - 4; u += 8) janela(f, u, g + 4.6, 2.2, .8, AZULV, { vidro: VIDRO }); portao(f, f.L * .4, f.L * .4 + 4, g, 3.8, rgb(0xb9bfc2), { meio: 1 }); } } }
   // silo de betão que se vê ao longe, do outro lado da Rua A 3
   { const o = { q: Q, k: LISO }, y = h(146, 55), V = volume(139.5, 153, 47, 63, 14, rgb(0xb7b8b4), { ...o, y, sobe: 2.4, eixo: 'x', rc: rgb(0xa9acaa) }); for (const f of [V.N, V.O]) for (let i = 0; i < 4; i++) for (const q of [8.4, 11]) f.plain(DT, 1.8 + i * 3, 3 + i * 3, y + q, y + q + 1.5, .02, rgb(0x4a5358)); }
-  // nave de topo encarnado a seguir à Promayor
-  { const y = Math.max(h(55, -117), h(75, -117)), V = volume(54.4, 75.2, -142, -117.2, 8, CREME, { q: Q, y, k: 1, lados: 'LON', sobe: 1.2, eixo: 'z', rc: rgb(0xa8433b), bal: .08 }), f = frente('S', 54.4, 75.2, -142, -117.2, Q); parede(f, y - .8, y + 7.4, [[7.4, 11.6, y - .4, y + 4.2]], CHAPAB, CHAPA, { gy: y }); f.wall(0, f.L, y + 7.3, y + 7.3, y + 10.2, y + 10.2, .12, rgb(0xb0453f), CHAPA, { gy: y + 7.3 }); f.box(BT, 0, f.L, y + 7.2, y + 10.25, -.1, .1, rgb(0xa03a36), 'tblr'); { const b = Q.fac(75.2, -117.32, 54.4, -117.32); b.wall(0, b.L, y + 7.3, y + 7.3, y + 10.2, y + 10.2, 0, rgb(0x8f3531), CHAPA, { gy: y + 7.3 }); } for (const s of ['O', 'L']) V[s].box(BT, 0, V[s].L, V.y1 - .7, V.y1 + .1, 0, .12, rgb(0xb0453f), 'ftb'); janela(V.O, 20, y + 4.4, 1.7, 1, rgb(0x6f4a44), { grade: rgb(0x8c4a40) }); portao(f, 7.4, 11.6, y, 4.2, rgb(0xc9cdce), { meio: 1, d: -.1 }); for (const [a, b] of [[7.2, 7.4], [11.6, 11.8]]) f.box(BT, a, b, y, y + 4.4, 0, .1, rgb(0xb0453f)); f.box(BT, 7.2, 11.8, y + 4.2, y + 4.4, 0, .1, rgb(0xb0453f)); janela(f, 15.4, y + 1.2, 2, 1.3, rgb(0xe9ebe8)); }
+  // Pneus Auto Muacho: nave cream, painel branco e molduras vermelhas, junto de João Cabaço.
+  { const y=Math.max(h(55,-117),h(75,-117)),V=volume(54.4,75.2,-142,-117.2,7.6,CREME,{q:Q,y,k:1,lados:'LON',sobe:.6,eixo:'z',rc:rgb(0xa6a7a5)}),f=frente('S',54.4,75.2,-142,-117.2,Q),red=rgb(0xa54233),white=rgb(0xf1f1ed),dark=rgb(0x191c1e),a=4.5,b=9.8;
+    parede(f,y-.8,y+5.0,[[a,b,y-.2,y+4.0]],CREME,LISO,{gy:y});
+    f.wall(0,f.L,y+5,y+5,y+7.7,y+7.7,.04,white,CHAPA,{gy:y+5});
+    f.box(BT,0,f.L,y+4.92,y+5.07,0,.1,red);
+    for(const [p,q] of [[a-.14,a],[b,b+.14]])f.box(BT,p,q,y,y+4.15,0,.12,red);
+    f.box(BT,a-.14,b+.14,y+4,y+4.15,0,.12,red);
+    f.plain(DT,a,b,y,y+4,-.17,dark);
+    f.box(DT,a-.18,b+.18,y+4.27,y+4.83,0,.13,rgb(0xf1e8cd));
+    letras(DT,f,'PNEUS AUTO MUACHO',a+.04,b-.04,y+4.43,.30,.15,red,.11);
+    janela(f,14.4,y+2.6,1.3,1.5,red,{grade:rgb(0xa9aaa6),vidro:VIDRO});
+  }
   const face = (id, fn) => { const b = w.B[id]; if (!b) return; const f = b.F.reduce((s, q) => { const k = q.nx * .6889 + q.nz * .7249; return k > .9 && q.L > (s?.L || 0) ? q : s; }, null); if (f) fn(f, Math.max(f.gy(.5), f.gy(f.L - .5)), b.eave); };
-  face(2171, (f, y) => { for (let i = 0; i < 5; i++) { janela(f, 2.6 + i * 3.9, y + 4.5, 2.2, 1.2, rgb(0xd9dbda), { vidro: VIDRO }); if (i !== 2) janela(f, 2.6 + i * 3.9, y + 1.2, 2.2, 1.3, rgb(0xd9dbda), { vidro: VIDRO }); } portao(f, 8.4, 12.4, y, 3.3, rgb(0x5d6468)); f.box(BT, 0, f.L, y + 3.7, y + 3.95, 0, .5, rgb(0xb9bcbc)); });
+  face(2171,(f,y,t)=>{
+    const L=f.L,g=vaoOficina(f,2171),{a,b,u}=g,br=rgb(0xe5e4de),white=rgb(0xf0f1ee),grey=rgb(0x92989c),dark=rgb(0x191c1e),green=rgb(0x2d9c66);
+    f.wall(0,a,y-.25,y-.25,y+4.7,y+4.7,.025,br,LISO,{gy:y});f.wall(b,L,y-.25,y-.25,y+4.7,y+4.7,.025,br,LISO,{gy:y});f.wall(a,b,g.y+g.h,g.y+g.h,y+4.7,y+4.7,.025,br,LISO,{gy:y});
+    f.wall(0,L,y+4.7,y+4.7,t,t,.045,white,CHAPA,{gy:y+4.7});
+    f.box(BT,0,L,y+4.62,y+4.78,.045,.11,grey);
+    for(const [p,q] of [[a-.15,a],[b,b+.15]])f.plain(DT,p,q,y,g.y+g.h+.14,.095,grey);
+    janela(f,L*.2,y+2.05,1.8,1.35,grey,{grade:grey,vidro:VIDRO});
+    f.box(DT,L*.38,L*.90,y+5.0,y+5.85,.04,.14,white);
+    f.plain(DT,L*.38,L*.65,y+5.05,y+5.8,.16,green);
+    letras(DT,f,'AUTO SERVICE',L*.39,L*.64,y+5.30,.32,.18,white,.12);
+    letras(DT,f,'JOÃO CABAÇO',L*.66,L*.89,y+5.30,.31,.18,rgb(0x333735),.12);
+    const i=w.T.shops.findIndex(s=>s[0]==='João Cabaço');if(i>=0)w.shopAt.push({i,text:'João Cabaço',type:'o',f,u,a,b,x:f.x(u,1.1),z:f.z(u,1.1),h:Math.atan2(-f.nx,-f.nz),y:g.y,garagem:montaPorta(w,{...g,f},0xc5c8c8)});
+  });
   face(3548, (f, y, t) => { portao(f, 4, 8.4, y, 4.2, rgb(0xb0453f)); f.wall(0, f.L, t - 1.3, t - 1.3, t + .3, t + .3, .06, rgb(0xb0453f), CHAPA, { gy: t - 1.3 }); for (const u of [13, 18, 23]) janela(f, u, y + 1.6, 1.8, 1.1, rgb(0xe9ebe8)); }); face(3549, (f, y, t) => { portao(f, 7, 11.4, y, 4.2, rgb(0x3f5f94)); f.box(BT, 0, f.L, t - .4, t + .2, 0, .08, rgb(0x3f5f94), 'ftb'); });
 }
 

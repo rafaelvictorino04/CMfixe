@@ -1514,3 +1514,5 @@ body.tel-on #street { right: 358px; }
 
 /* saldo abaixo de zero */
 .tel-divida { color: #ff453a !important; }
+
+.tel-gar-card{display:flex;flex-direction:column;gap:8px;padding:10px;margin-bottom:12px}.tel-gar-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block}.tel-gar-health{height:5px;border-radius:4px;background:#8884;overflow:hidden}.tel-gar-health i{display:block;height:100%;background:#32c979;border-radius:4px}.tel-gar-pct{font-size:11px;opacity:.72}.tel-gar-card .tel-acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}.tel-gar-card button:disabled{opacity:.42}
