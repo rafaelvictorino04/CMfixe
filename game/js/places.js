@@ -1,3 +1,5 @@
+import { vaoOficina,oficinaFuros,montaPorta } from './oficinaPorta.js';
+import { letras } from './letras.js';
 import { THREE, Geo, rgb, lerp, hash, TAU } from './util.js';
 import { E, roadMaterial } from './mats.js';
 import { COR as C, Fac, balcony } from './houses.js';
@@ -49,6 +51,9 @@ export const OCULTOS = new Set([2885, 2886, 2887, 2888]);
 // Como o construtor de casas trata cada edifício de referência (chave do mapa ou número do edifício).
 export const SPEC = {
   ...PREDIOS, ...SAUDE, ...LARGOS, ...ENSINO, ...MISERICORDIA, ...FIDALGO, ...CACA, ...BARBEARIA, ...PRACALIB, ...ZONAB5, ...FABRICAS, ...GARRANCHO, ...JULIUS, ...MOBILARIA, ...FARMACIA, ...AVENIDA, ...IBERICA, ...CAFETARIAJ, ...CAMELO, ...CIDADAO, ...SCASA, ...CORACAO, ...CULTURAL, ...PARQUE, ...MIRANDA, ...SEBASTIAO, ...ZECA, ...MUSEUS, ...PORTAVILA, ...CONVENTO, ...CANTOS, ...CONTINENTE,
+  2387: { bare:1, loja:1, h:4.2, wall:rgb(0xf1f0eb), wk:0, roof:'flat', par:.14,furos:(f,i)=>oficinaFuros(f,i,2387) },
+  2121:{bare:1,loja:1,one:1,h:3.4,wall:rgb(0xe4e1d7),wk:0,roof:'flat',par:.22,furos:(f,i)=>oficinaFuros(f,i,2121)},
+  571:{bare:1,loja:1,one:1,h:6.6,wall:rgb(0xe8e5da),wk:0,roof:'gable',furos:(f,i)=>oficinaFuros(f,i,571)},
   1676: { skip: 1 },
   ...Object.fromEntries([...OCULTOS].map(id => [id, { skip: 1, open: 1, nof: Array.from({ length: 16 }, (_, i) => i) }])),
   casita: { bare: 1, one: 1, open: 1, rid: 2, h: 6.15, wall: W, bh: .3, band: C.cinzaE, bk: 2, roof: 'gable', sl: .27, nof: [2], over: .3 },
@@ -298,9 +303,34 @@ function centro() {
   w.castelo = { x: -236, z: 214 };
 }
 
+function lusitania(){
+ const b=w.B[2387],f=b?.F[1];if(!f)return;
+ const L=f.L,blue=rgb(0x254d82),red=rgb(0x903d3b),g=vaoOficina(f,2387),{a,u,y,h}=g,c=g.b,top=b.eave-.13;
+ for(const [x0,x1,y0,y1] of [[0,a,y,y+.26],[c,L,y,y+.26],[0,L,top-.12,top],[.05,.17,y,top],[L-.17,L-.05,y,top],[L*.12,L*.30,y+1.05,y+2.35],[a-.13,a,y,y+h+.13],[c,c+.13,y,y+h+.13],[a,c,y+h,y+h+.13]])f.plain(DT,x0,x1,y0,y1,.045,blue);
+ f.plain(DT,L*.12+.10,L*.30-.10,y+1.17,y+2.23,.061,red);
+ for(let i=1;i<12;i++){const x=L*.12+.10+(L*.18-.20)*i/12;f.plain(DT,x,x+.018,y+1.17,y+2.23,.075,rgb(0xb1706a));}
+ f.box(DT,L*.34,L*.57,y+2.63,y+3.39,.035,.09,rgb(0xdedfdc));
+ letras(DT,f,'LUSITÂNIA',L*.35,L*.56,y+3.02,.16,.10,blue,.11);
+ letras(DT,f,'CAR',L*.40,L*.51,y+2.79,.15,.10,red,.11);
+ const q=w.shopAt.find(s=>s.i===102);
+ const p={i:102,text:'Lusitânia Car',type:'o',f,u,a,b:c,x:f.x(u,1.1),z:f.z(u,1.1),h:Math.atan2(-f.nx,-f.nz),y,garagem:montaPorta(w,{...g,f},0x9b9f9e)};
+ if(q)Object.assign(q,p);else w.shopAt.push(p);
+}
+function oficinasFrentes(){
+ for(const [id,face,i,nome,cor] of [[2121,0,101,'Casa de Pneus',0x6c7679],[571,1,103,'Adriano Pires',0x8a8b86]]){
+  const f=w.B[id]?.F[face];if(!f)continue;const g=vaoOficina(f,id),{a,b,u,y,h}=g;
+  f.box(DT,a-.12,a,y,y+h+.12,0,.10,rgb(0x5c6366));
+  f.box(DT,b,b+.12,y,y+h+.12,0,.10,rgb(0x5c6366));
+  const top=Math.max(y+h+.16,Math.min(w.B[id].eave-.45,y+h+.28)),sw=Math.min(f.L-.4,4.2);
+  f.box(DT,u-sw/2,u+sw/2,top,top+.45,0,.12,rgb(0xf5f2e7));
+  letras(DT,f,nome.toUpperCase(),u-sw*.45,u+sw*.45,top+.105,.25,.14,rgb(0x3e4547),.12);
+  let q=w.shopAt.find(s=>s.i===i);if(!q){q={i,text:nome,type:'o',f};w.shopAt.push(q);}
+  Object.assign(q,{u,a,b,x:f.x(u,1.1),z:f.z(u,1.1),y,h:Math.atan2(-f.nx,-f.nz),garagem:montaPorta(w,{...g,f},cor)});
+ }
+}
 export function places(world) {
   w = world; ({ BT, DT, FT, GT, LT, pb } = w); H = w.T0; A = w.A.r; S = w.S.r; X = new Geo({ aA: 4, aK: 1 }); w.extraTrees = []; w.vagas = []; w.ocultos = OCULTOS;
-  for (const f of [() => fidalgo(w), () => caca(w), () => barbearia(w), () => continenteFora(w), casita, amarelos, coviran, delta, intermarche, galp, gnr, cultural, bombeiros, comunitario, inicioAvenida, escolas, ensino, misericordia, industria, hotel, outros, estadio, piscinas, recantos, jardim, liberdade, zonaB5, fabricas, garrancho, julius, mobilaria, farmacia, avenida, iberica, cafetariaJ, camelo, cidadao, lar, coracao, mirandacar, saoSebastiao, zecaAfonso, alameda, centro, largos, castelos, bairros, cantos, saude, museus, portaDaVila, largoDoQuartel, convento]) f();
+  for (const f of [() => fidalgo(w), () => caca(w), () => barbearia(w), () => continenteFora(w), casita, amarelos, coviran, delta, intermarche, galp, gnr, cultural, bombeiros, comunitario, inicioAvenida, escolas, ensino, misericordia, industria, hotel, outros, estadio, piscinas, recantos, jardim, liberdade, zonaB5, fabricas, lusitania, oficinasFrentes, garrancho, julius, mobilaria, farmacia, avenida, iberica, cafetariaJ, camelo, cidadao, lar, coracao, mirandacar, saoSebastiao, zecaAfonso, alameda, centro, largos, castelos, bairros, cantos, saude, museus, portaDaVila, largoDoQuartel, convento]) f();
   // cubo escuro no passeio em frente aos portões e a algumas portas, onde o passeio é de calçada ou de pedra irregular
   for (const [f, a, b, g] of w.soleiras) { const m = (a + b) / 2, k = w.pisoEm(f.x(m, .5), f.z(m, .5)), x = f.x(m), z = f.z(m); if (k !== 3 && k !== 25 || hash(x, z) > (g ? .8 : .28)) continue; let D = .5; while (D < 2.8 && w.pisoEm(f.x(m, D + .2), f.z(m, D + .2)) === k) D += .2; const o = g ? .18 : 0, d = g ? D - .12 : .62; if (d < .3) continue; chao([[a - o, .02], [b + o, .02], [b + o, d], [a - o, d]].map(([u, v]) => [f.x(u, v), f.z(u, v)]), 23, rgb(0x7c7a72), .188); }
   // relva artificial nas esplanadas cobertas e lajeta em frente aos cafés que ficam recuados do passeio

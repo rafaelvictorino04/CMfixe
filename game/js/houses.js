@@ -109,7 +109,7 @@ function shopFront(w, f, [i, text, type, , , u10, w10], R, top) {
   if (aw) { const it = Q ? Q.aw : TOLDO[type][R() * TOLDO[type].length | 0], q = w.A.r[it], g = f.g(DT), n2 = Math.max(1, Math.round(W / 1.8)), y1 = y + h + .3, y0 = y1 - .55, D = 1.15; for (let k = 0; k < n2; k++) { const p0 = a + W * k / n2, p1 = a + W * (k + 1) / n2; g.quad([f.x(p0, D), y0, f.z(p0, D)], [f.x(p1, D), y0, f.z(p1, D)], [f.x(p1, .06), y1, f.z(p1, .06)], [f.x(p0, .06), y1, f.z(p0, .06)], Q ? C[Q.cor] : type === 'l' ? C[pk(R, [['azulC', 1], ['bege', 1], ['verdA', 1], ['vermelho', 1]])] : C.bco, { uv: [q[0], q[1]] }, { uv: [q[2], q[1]] }, { uv: [q[2], q[3]] }, { uv: [q[0], q[3]] }, [f.nx * .4, .9, f.nz * .4]); } }
   if (type === 'f') f.box(DT, b + .1, b + .2, y + 2.5, y + 3.2, 0, .8, C.verdeM), f.w.farm = (f.w.farm || []).concat([[f.x(b + .15, .5), y + 2.85, f.z(b + .15, .5), f.rot]]);
   if (type === 'g') { const q = w.A.r.fruta, g = f.g(DT); for (const [y2, d] of [[y + .55, .95], [y + .85, .5]]) g.quad([f.x(wa, d), y2, f.z(wa, d)], [f.x(wb, d), y2, f.z(wb, d)], [f.x(wb, d - .45), y2 + .28, f.z(wb, d - .45)], [f.x(wa, d - .45), y2 + .28, f.z(wa, d - .45)], C.bco, { uv: [q[0], q[1]] }, { uv: [q[2], q[1]] }, { uv: [q[2], q[3]] }, { uv: [q[0], q[3]] }, [f.nx * .4, .9, f.nz * .4]); f.box(DT, wa, wb, y, y + .55, .5, .95, C.castC, 'flr'); }
-  w.shopAt.push({ i, text, type, f, u: c, a, b, x: f.x(da + .5, 1.1), z: f.z(da + .5, 1.1), h: Math.atan2(-f.nx, -f.nz), y }); return [a, b];
+  w.shopAt.push({ i, text, type, f, u: type==='o'?(wa+wb)/2:c, a, b, x: f.x(da + .5, 1.1), z: f.z(da + .5, 1.1), h: Math.atan2(-f.nx, -f.nz), y }); return [a, b];
 }
 
 const unidades = (L, fz, old) => Math.max(1, Math.round(L / (fz ? old ? 7 : 9.6 : 15))); // casas numa parede comprida

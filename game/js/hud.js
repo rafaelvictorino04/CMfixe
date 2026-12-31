@@ -42,6 +42,15 @@ export class Hud {
     for (const b of G.blips()) { let dx = (b.x - f.x) * z, dy = (b.z - f.z) * z, x = dx * C - dy * Sn, y = dx * Sn + dy * C; const cy = y + 22, d = Math.hypot(x, cy); if (d > H - 13) { if (!b.edge) continue; x *= (H - 13) / d; y = cy * (H - 13) / d - 22; } if (b.k === 'jog') b.a = h - b.h; this.blip(c, H + x, H + y + 22, b, b.s); } c.restore();
     c.save(); c.translate(H, H + 22); c.rotate(h + Math.PI - f.h + Math.PI); c.fillStyle = '#fff'; c.strokeStyle = '#121416'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -9); c.lineTo(7, 8); c.lineTo(0, 4); c.lineTo(-7, 8); c.closePath(); c.fill(); c.stroke(); c.restore();
     c.lineWidth = 3; c.strokeStyle = '#121416'; c.beginPath(); c.arc(H, H, H - 3, 0, TAU); c.stroke(); const nx = H + Math.sin(-(h + Math.PI)) * -(H - 14) * -1, a = h + Math.PI; c.fillStyle = '#fff'; c.font = '700 15px "Barlow Condensed",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeText('N', H + Math.sin(a) * (H - 13), H - Math.cos(a) * (H - 13)); c.fillText('N', H + Math.sin(a) * (H - 13), H - Math.cos(a) * (H - 13));
+    const destino=G.target||G.follow||G.way;
+    if(destino && G.gps?.length && !G.line) {
+      let total=0,prev=f;
+      for(const p of G.gps){total+=Math.hypot(p.x-prev.x,p.z-prev.z);prev=p;}
+      total+=Math.hypot(destino.x-prev.x,destino.z-prev.z);
+      c.font='700 18px "Barlow Condensed",sans-serif'; const label=(total/1000).toFixed(2).replace('.',',')+' km';
+      const largura=c.measureText(label).width+18;
+      c.fillStyle='#121416ed';c.beginPath();c.roundRect(H-largura/2,S-33,largura,23,6);c.fill();c.fillStyle='#f3c35f';c.fillText(label,H,S-21);
+    }
   }
   openMap() { const f = this.G.focus(); this.cx = f.x; this.cz = f.z; this.zoom = 1.5; $('map').hidden = false; this.drawBig(); }
   drawBig() {

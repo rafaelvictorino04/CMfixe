@@ -1,5 +1,6 @@
 export { oficina } from './oficina.js';
-import { buzina, mudaVolume } from './habitaculo.js';
+import { velocidadeSaida } from './conducao.js';
+import { mudaVolume } from './habitaculo.js';
 import { lugares } from './vehicles.js';
 import { dist } from './util.js';
 
@@ -73,7 +74,7 @@ export function teclaAuto(G,k) {
   if (d && ['Equal','Plus','BracketRight','NumpadAdd','Minus','Slash','NumpadSubtract'].includes(k)) {
     mudaVolume(G,d,['Minus','Slash','NumpadSubtract'].includes(k)?-.1:.1); return true;
   }
-  if (v && k==='KeyH') { buzina(G.snd,v.buzina); v.toque=((v.toque||0)+1)&65535; for (const p of G.peds) if (dist(p,v)<11 && p.st==='walk') G.scare(p,v,1.6); return true; }
+  if (v && k==='KeyH') { for (const p of G.peds) if (dist(p,v)<11 && p.st==='walk') G.scare(p,v,1.6); return true; }
   return false;
 }
 export function saltaFora(G,v) {
@@ -85,16 +86,18 @@ export function saltaFora(G,v) {
       [...G.cars,...G.online.cars].some(q=>q!==v && Math.hypot(q.x-x,q.z-z)<5 && G.carPush(q,{x,y,z},.3))) continue;
     if (G.veh) { v.driver=null; v.thr=v.steer=v.hand=v.cruise=0; v.left=G.time; G.veh=null; }
     G.lugar=G.troca=null;
-    Object.assign(p,{x,y,z,h:v.h,vx:v.vx*.22,vz:v.vz*.22}); p.setPose(null);
+    const sp=v.speed, queda=sp>=velocidadeSaida(v);
+    Object.assign(p,{x,y,z,h:v.h,vx:queda?v.vx*.22:0,vz:queda?v.vz*.22:0}); p.setPose(null);
+    if(!queda){p.cai=p.caiT=p.rola=p.vy=p.air=0;p.ap=null;p.poseT=0;}
     if(!v.t.bike) G.snd.sfx('door');
-    if(v.speed>2) {
-      const mota=!!v.t.bike, sp=v.speed, impulso=mota?.81:.70;
+    if(queda) {
+      const mota=!!v.t.bike, impulso=mota?.81:.70;
       p.ap=null; p.kT=G.time; p.rola=0;
       p.setPose('down'); p.poseT=p.ergue=p.sobe=0; p.cai=.001;
       p.vx=v.vx*impulso+l*c*1.35; p.vz=v.vz*impulso-l*s*1.35;
       p.h=Math.atan2(p.vx,p.vz);
-      p.y=Math.max(y,v.y)+(mota?.59:.32);
-      p.vy=Math.min(mota?3.2:2.1,(mota?1.3:.55)+sp*.052);
+      p.y=Math.max(y,v.y)+(mota?.40:.12);
+      p.vy=Math.min(mota?2.8:1.75,(mota?.65:.12)+Math.max(0,sp-velocidadeSaida(v))*.057);
       p.caiT=(p.vy+Math.sqrt(p.vy*p.vy+19.6*(p.y-y)))/9.8;
       if(sp>10) G.hurt(Math.min(42,Math.round((sp-10)*1.3)),v);
       if(p.hp<=0) G.morreT=p.caiT+.8;

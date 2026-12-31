@@ -23,7 +23,8 @@ const volta = (v, m, s, P) => {
 };
 const lado = n => n === 1 || n === 3 ? -1 : 1, existe = (G, v) => G.cars.includes(v) || G.online.cars.includes(v);
 export function comeca(G, v, n = 0) {
-  const P = G.P, k = -Math.cos(v.h) * (P.x - v.x) + Math.sin(v.h) * (P.z - v.z) < 0 ? 1 : -1, aqui = Math.cos(v.h) * (P.x - v.x) - Math.sin(v.h) * (P.z - v.z) >= 0 ? 1 : -1, serve = s => s === aqui || livre(G, v, s, n), s = v.t.bike || v.t.open ? [k, -k].find(s => livre(G, v, s, n)) : (n ? [lado(n)] : [1, -1]).find(serve);   // do lado onde já estou, a porta serve sempre, mesmo que haja pouco espaço if (P.pose) P.setPose(null); P.air = P.prep = P.cai = P.agacha = P.baixo = P.baixa = 0;
+  const P = G.P, k = -Math.cos(v.h) * (P.x - v.x) + Math.sin(v.h) * (P.z - v.z) < 0 ? 1 : -1, aqui = Math.cos(v.h) * (P.x - v.x) - Math.sin(v.h) * (P.z - v.z) >= 0 ? 1 : -1, serve = s => s === aqui || livre(G, v, s, n), s = v.t.bike || v.t.open ? [k, -k].find(s => livre(G, v, s, n)) : (n ? [lado(n)] : [1, -1]).find(serve);   // do lado onde já estou, a porta serve sempre, mesmo que haja pouco espaço
+  if (P.pose) P.setPose(null); P.air = P.prep = P.cai = P.agacha = P.baixo = P.baixa = 0;
   if (s === undefined) { G.senta(v, n); return; } // encostado dos dois lados: entra como dantes
   v.caida = 0; G.mont = { v, n, s, fase: 'ir', t: 0, ai: n ? null : v.ai }; if (v.ai && !n) { v.ai = null; v.thr = v.steer = 0; v.hand = 1; }
 }

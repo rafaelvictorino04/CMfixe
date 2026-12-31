@@ -13,9 +13,11 @@ Gravações de motor e escape da Wikimedia Commons, sob [CC BY 3.0](https://crea
 
 Cada gravação serve de referência para uma família. O W16 usa o V12 com afinação mais grave, os boxer de seis cilindros usam o BMW e os diesel usam o Passat. Não são gravações individuais de todos os modelos. Motas e trotinete mantêm síntese. Se o ficheiro local não carregar, o jogo usa o motor sintetizado.
 
+O Skyline usa síntese de seis cilindros específica em vez da gravação genérica do BMW. O turbo, a caixa e o ruído de pneus foram atenuados.
+
 ## Buzinas
 
-Excertos mono com cortes, normalização e fades. Algumas opções são toques diferentes da mesma gravação.
+As nove variantes da oficina usam síntese de buzinas eletromecânicas/de ar (uma ou duas frequências), com ataque e libertação suaves. A buzina é contínua enquanto o comando é mantido, com atenuação por distância na rede. Os ficheiros antigos de buzinas continuam no repositório, com os créditos originais abaixo, mas deixaram de ser usados pelo jogo.
 
 - [Car Horn](https://commons.wikimedia.org/wiki/File:Car_Horn.wav) — 15HPanska_Ruttner_Jan, CC0. Opções 0 e 2.
 - [Leslie A200-156](https://commons.wikimedia.org/wiki/File:Leslie_A200-156.ogg), [WABCO E2](https://commons.wikimedia.org/wiki/File:WABCO_E2.ogg) e [Nathan P5](https://commons.wikimedia.org/wiki/File:Nathan_P5.ogg) — HarveyHenkelmann, CC0. Opções 1/6, 3/7 e 4/8 respetivamente.
