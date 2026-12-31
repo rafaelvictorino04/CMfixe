@@ -29,12 +29,6 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
   color=ACESFilmicToneMapping(color); float l=dot(color,vec3(.2126,.7152,.0722)); color=mix(vec3(l),color,.80);
   color*=mix(vec3(.92,.99,1.10),vec3(1.045,1.0,.925),smoothstep(.02,.62,l)); return clamp(color+vec3(.0025,.003,.0045),0.,1.); }`);
 
-// Sombras com a mesma suavidade e menos leituras: cinco pontos primeiro, e só nas orlas os dezassete do costume.
-{ const C = THREE.ShaderChunk, k = 'shadowmap_pars_fragment', i = C[k].indexOf('shadow = (', C[k].indexOf('defined( SHADOWMAP_TYPE_PCF )')), j = C[k].indexOf('#elif', i), t = (x, y) => `texture2DCompare( shadowMap, shadowCoord.xy + vec2( ${x}, ${y} ), shadowCoord.z )`;
-  if (i > 0 && j > i) C[k] = C[k].slice(0, i) + `shadow = ${[['dx0', 'dy0'], ['dx1', 'dy0'], ['0.0', '0.0'], ['dx0', 'dy1'], ['dx1', 'dy1']].map(p => t(...p)).join(' + ')};
-      if ( shadow > 0.5 && shadow < 4.5 ) shadow = ( shadow + ${[['0.0', 'dy0'], ['dx2', 'dy2'], ['0.0', 'dy2'], ['dx3', 'dy2'], ['dx0', '0.0'], ['dx2', '0.0'], ['dx3', '0.0'], ['dx1', '0.0'], ['dx2', 'dy3'], ['0.0', 'dy3'], ['dx3', 'dy3'], ['0.0', 'dy1']].map(p => t(...p)).join(' + ')} ) / 17.0; else shadow *= 0.2;
-    ` + C[k].slice(j); }
-
 // ---------- paredes, telhados e muros. Tipos (k):
 // 0 reboco, 1 reboco gasto, 2 chapa horizontal, 3 chapa vertical, 4 tijolo, 5 telha, 6 pedra do castelo, 7 placas de pedra lisa,
 // 8 pedra irregular, 9 sebe, 10 cobertura plana, 11 azulejo, 12 blocos, 13 madeira, 14 liso, 15 reboco a cair
@@ -215,7 +209,7 @@ vec4 casca(vec3 q,vec3 c){ q.z=floor(q.z+.5); float px=length(fwidth(q.xy*vec2(.
 vec3 cascaN(vec3 n,vec3 p,float h){ vec3 sx=dFdx(p),sy=dFdy(p),a=cross(sy,n),b=cross(n,sx); float d=dot(sx,a); vec3 k=sign(d)*(dFdx(h)*a+dFdy(h)*b)/max(abs(d),1e-9); k*=min(1.,1.2/max(length(k),1e-4)); return normalize(n-k); }
 `;
 export const cutMaterial = (tex, o = {}) => {
-  const m = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: o.at ?? .42, side: o.side ?? THREE.DoubleSide, polygonOffset: !!o.off, polygonOffsetFactor: o.off || 0, polygonOffsetUnits: o.off || 0 });
+  const m = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: o.at ?? .42, alphaToCoverage: true, side: o.side ?? THREE.DoubleSide, polygonOffset: !!o.off, polygonOffsetFactor: o.off || 0, polygonOffsetUnits: o.off || 0 });
   m.onBeforeCompile = s => {
     s.uniforms.uNight = U.night; s.uniforms.uVj = U.vNo; s.uniforms.uTime = U.time; poeEspelho(s);
     if (o.wind) s.vertexShader = swap(swap(s.vertexShader, 'common', '#include <common>\nattribute vec3 aC; uniform float uTime; varying vec3 vMu,vNu;'), 'begin_vertex', `#include <begin_vertex>

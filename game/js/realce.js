@@ -80,7 +80,7 @@ export async function realca(G) {
   try {
     if (quer.normais) PU.uNM.value ||= relevos(G.ren, U.pedra.value);
     const antes = chave(), L0 = PV.som; Object.assign(PV, quer);
-    if (L0 !== PV.som && PV.som) { const s = G.sun.shadow, q = PV.som > 1 ? 55 : 75; s.mapSize.setScalar(PV.som > 1 ? 3072 : 2048); Object.assign(s.camera, { left: -q, right: q, top: q, bottom: -q }); s.camera.updateProjectionMatrix(); s.map?.dispose(); s.map = null; }
+    if (L0 !== PV.som) PV.som ? G.sombras.tamanho(PV.som > 1 ? 2048 : 1024) : G.sombras.larga();
     if (antes !== chave()) { const v = new Set(); G.scene.traverse(m => { for (const k of [].concat(m.material || [])) if (k._gi && !v.has(k)) { v.add(k); k.needsUpdate = true; } }); }
   } finally { ocupado = false; }
 }

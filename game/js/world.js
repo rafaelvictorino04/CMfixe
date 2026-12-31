@@ -1,3 +1,4 @@
+import { Arvores } from './arvores.js';
 import { relevoAltos } from './passeioalto.js';
 import { cafesPorNome } from './cafes.js';
 import { THREE, Geo, Tiles, rgb, clamp, lerp, hash, TAU } from './util.js';
@@ -406,10 +407,9 @@ export function treeGeo(w, k, lo) {
   const b = g.build(); b.userData.sombra = sombra; return b;
 }
 function trees(w, H, inst) {
-  const L = w.T.trees.map(([x, z, k]) => [x / 10, k, z / 10]); if (w.extraTrees) L.push(...w.extraTrees); w.treeMeshes = []; const V = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), c = new THREE.Color(), blocked = t => w.push(t[0], t[2], .5).n > 0;
-  for (let k = 0; k < LEAF.length; k++) { const a = L.filter(t => t[1] === k && (t[3] || !blocked(t))); if (!a.length) continue; const lo = treeGeo(w, k, true), far = k < 2 || k === 8 ? 380 : 440;
-    for (const m of inst(treeGeo(w, k), w.mat.leaf, a, 170, (t, m, me, i) => { const h = hash(t[0], t[2]), s = t[3] || (k === 3 || k === 6 ? .92 + h * .2 : k === 5 ? .95 + h * .25 : .75 + h * .5), g = w.H(t[0], t[2]) - (t[4] || 0); if (k && k !== 11 && (k < 18 || k === 21)) w.addEdge(t[0] - .1, t[2], t[0] + .1, t[2], 1e3, .16); m.compose(V.set(t[0], g, t[2]), Q.setFromAxisAngle(Y, hash(t[2], t[0]) * 6), S.set(s, s * (.92 + hash(t[0]) * .18), s)); me.setColorAt(i, c.setRGB(.88 + h * .2, .92 + hash(t[2]) * .14, .86 + h * .14)); }, true, 48)) {
-      const q = new THREE.InstancedMesh(lo, w.mat.leaf, m.count); q.instanceMatrix = m.instanceMatrix; q.instanceColor = m.instanceColor; q.castShadow = q.receiveShadow = true; q.boundingSphere = m.boundingSphere.clone(); q.userData = { near: 36, far, k, lo: 1 }; m.userData.k = k; for (const f of [m, q]) if (f.geometry.userData.sombra) { f.onBeforeShadow = (r, o, c, s, g) => g.setDrawRange(0, g.userData.sombra); f.onAfterShadow = (r, o, c, s, g) => g.setDrawRange(0, Infinity); } w.cull.push(q); w.group.add(q); w.treeMeshes.push(m, q); } }
+  const L = w.T.trees.map(([x, z, k]) => [x / 10, k, z / 10]); if (w.extraTrees) L.push(...w.extraTrees); w.treeMeshes = []; w.arvores = new Arvores(w); const V = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), c = new THREE.Color(), blocked = t => w.push(t[0], t[2], .5).n > 0;
+  for (let k = 0; k < LEAF.length; k++) { const a = L.filter(t => t[1] === k && (t[3] || !blocked(t))); if (!a.length) continue; const far = k < 2 || k === 8 ? 380 : 440;
+    const leves = inst(treeGeo(w, k, true), w.mat.leaf, a, 170, (t, m, me, i) => { const h = hash(t[0], t[2]), s = t[3] || (k === 3 || k === 6 ? .92 + h * .2 : k === 5 ? .95 + h * .25 : .75 + h * .5), g = w.H(t[0], t[2]) - (t[4] || 0); if (k && k !== 11 && (k < 18 || k === 21)) w.addEdge(t[0] - .1, t[2], t[0] + .1, t[2], 1e3, .16); m.compose(V.set(t[0], g, t[2]), Q.setFromAxisAngle(Y, hash(t[2], t[0]) * 6), S.set(s, s * (.92 + hash(t[0]) * .18), s)); me.setColorAt(i, c.setRGB(.88 + h * .2, .92 + hash(t[2]) * .14, .86 + h * .14)); }, true, far); for (const q of leves) q.userData.k = k; w.treeMeshes.push(...leves, w.arvores.junta(leves, treeGeo(w, k), far)); }
 }
 
 // --- navegação

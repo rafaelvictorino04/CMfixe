@@ -257,6 +257,8 @@ export class Garage {
   }
   // as coisas lá dentro, uma caixa por lugar ocupado; na caixa das pick-ups veem-se sempre
   // faz já os modelos que vão aparecer de certeza, para não prender a imagem a meio do jogo
+  // faz um dos modelos que faltam e devolve quantos ainda ficam. Chama-se no menu e no ecrã de entrada: feito a meio do jogo, prendia a imagem
+  adianta() { for (const k in TYPES) if (TYPES[k].mota && !this.mt[k]) { this.fazMota(k); return this.falta.size + 1; } const [k] = this.falta; if (k) { try { this.aquece([k]); } catch (e) { console.warn(k, e); } this.falta.delete(k); } return this.falta.size; }
   aquece(L) { for (const k of new Set(L)) { this.m[k]; if (TYPES[k].m) { this.lo[k]; this.v[k]; } } }
   coisas(v) {
     const m = medeMala(v.t); if (!m || !v.ml) return; const n = v.ml.length, C = Math.min(4, Math.max(2, Math.ceil(n / 3))), F = Math.ceil(n / C), [z0, z1] = m.fundo, l = Math.min(z1 - z0 - .1, 1.1), w = m.x * 1.8; v.ml.forEach((q, i) => { if (!q || this.cx.count >= 60) return; const h = hash(i * 7 + q[0].length, i), x = ((i % C + .5) / C - .5) * w, z = z0 + .1 + ((i / C | 0) + .5) / F * l, comp = ['espingarda', 'carabina', 'cana'].includes(q[0]); MW.copy(MV).multiply(T.makeTranslation(comp ? 0 : x, m.chao, z)).multiply(R.makeRotationY((h - .5) * .5)).multiply(Sc.makeScale(comp ? w * .85 : w / C * .7, comp ? .07 : .1 + h * .1, comp ? .13 : l / F * .72)); this.cx.setMatrixAt(this.cx.count, MW); this.cx.setColorAt(this.cx.count++, cc.set(TONS[q[0]] || [0x8a6a42, 0x5f6b52, 0x7a4038, 0x4a5a6a][i % 4])); });
