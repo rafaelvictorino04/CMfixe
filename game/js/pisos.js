@@ -71,19 +71,38 @@ const CAMADAS = [
   },
   c => { const R = rng(.19); fundo(c, 1, N); for (let i = 0; i < 5200; i++) { const x = R() * M, y = R() * M, r = .005 + R() * .009, t = R(); c.fillStyle = cor(t < .55 ? .72 + R() * .2 : 1.12 + R() * .4, t > .9 ? [1.06, 1, .92] : N); c.fillRect(x - r, y - r, 2 * r, 2 * r); } },
 ];
+// ---------- camadas feitas ponto a ponto, já com a altura de cada pedra (no alfa): é dela que sai o normal map
+// quantos metros vale a altura toda: ver ALT em realce.js. Desenhadas a olhar para as ruas de Campo Maior: cubos cinzentos com a aresta partida e pedrinha irregular creme e rosada
+const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, sm = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+// ruído que se repete de n em n
+const ruido = sem => { const T = new Float32Array(4096), R = rng(sem); for (let i = 0; i < 4096; i++) T[i] = R(); return (x, y, n, m = n) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); const a = (i % n + n) % n, b = (a + 1) % n, c = (j % m + m) % m, d = (c + 1) % m, h = (p, q) => T[(p * 73 + q * 179 + p * q * 7) & 4095]; return (h(a, c) * (1 - f) + h(b, c) * f) * (1 - g) + (h(a, d) * (1 - f) + h(b, d) * f) * g; }; };
+const TONS = [[.40, [.97, 1, 1.03]], [.24, [1, 1, 1]], [.18, [1.05, 1.01, .94]], [.18, [.92, .98, 1.06]]], CREME = [[.40, [1.10, 1.04, .94]], [.20, [1.22, 1.19, 1.13]], [.20, [1.13, .98, .88]], [.12, [.86, .76, .64]], [.08, [.70, .69, .67]]];
+const PONTO = {
+  0(S) { const R = rng(.31), v = ruido(.32), n = 42, h = M / n, F = []; for (let i = 0; i < n; i++) { const L = []; let s = 0; while (s < M - .05) { const w = .098 + .034 * R(); L.push(w); s += w; } const k = M / s, o = R() * M, X = [0]; for (const w of L) X.push(X.at(-1) + w * k); F.push({ o, X, P: L.map(() => ({ t: escolhe(R, TONS), m: .74 + R() * .52, a: (R() - .5) * .11, u: (R() - .5) * 5.5, w: (R() - .5) * 5.5, r: .012 + R() * .012, b: .012 + R() * .010, z: R() * .16, j: .0062 + R() * .0055 })) }); }
+    return (px, py, q) => { const x0 = px / S * M, y0 = py / S * M, x = x0 + (v(px / S * 24, py / S * 24, 24) - .5) * .020, y = ((y0 + (v(px / S * 17 + 5, py / S * 17, 17) - .5) * .026) % M + M) % M, i = Math.min(n - 1, y / h | 0), f = F[i], X = f.X, xx = ((x + f.o) % M + M) % M; let k = Math.min(X.length - 2, xx / M * (X.length - 1) | 0); while (xx < X[k]) k--; while (xx >= X[k + 1]) k++; const p = f.P[k], W = (X[k + 1] - X[k]) / 2, lx0 = xx - X[k] - W, ly0 = y - i * h - h / 2, lx = lx0 + ly0 * p.a, ly = ly0 - lx0 * p.a, ax = Math.abs(lx) - (W - p.j - p.r), ay = Math.abs(ly) - (h / 2 - p.j - p.r), fino = v(px / S * 256, py / S * 256, 256), d = -(Math.hypot(Math.max(ax, 0), Math.max(ay, 0)) + Math.min(Math.max(ax, ay), 0) - p.r) + (fino - .5) * .0042, g = v(px / S * 512, py / S * 512, 512), mu = v(px / S * 9, py / S * 9, 9);
+      if (d <= 0) { const m = .17 + .20 * g * fino * 2; q[0] = m * (1.10 - .30 * mu); q[1] = m * (.98 + .16 * mu); q[2] = m * (.80 - .22 * mu); q[3] = .10 + .14 * fino; return; }
+      const e = Math.min(1, d / p.b), al = Math.sqrt(1 - (1 - e) * (1 - e)), lump = v(px / S * 96 + k * 7, py / S * 96, 96), m = p.m * (.60 + .40 * al) * (.90 + .20 * lump) * (g > .86 ? 1.16 : g < .13 ? .82 : 1); q[0] = m * p.t[0]; q[1] = m * p.t[1]; q[2] = m * p.t[2]; q[3] = cl(.26 + .50 * al + p.z + lx * p.u * .5 + ly * p.w * .5 + (lump - .5) * .13 + (g - .5) * .05); }; },
+  1(S) { const R = rng(.41), v = ruido(.42), n = 78, c = M / n, G = []; for (let i = 0; i < n * n; i++) G.push({ x: .5 + (R() - .5) * .92, y: .5 + (R() - .5) * .92, t: escolhe(R, CREME), m: .84 + R() * .32, u: (R() - .5) * 9, w: (R() - .5) * 9, z: R() * .2, f: .85 + R() * .3 });
+    return (px, py, q) => { const X = px / S * n + (v(px / S * 40, py / S * 40, 40) - .5) * .5, Y = py / S * n + (v(px / S * 40 + 9, py / S * 40, 40) - .5) * .5, i = Math.floor(X), j = Math.floor(Y); let a = 1e9, b = 1e9, A, dx = 0, dy = 0, B0 = 0, B1 = 0; for (let v2 = -1; v2 < 2; v2++) for (let u = -1; u < 2; u++) { const s = G[((j + v2 + n) % n) * n + (i + u + n) % n], x = i + u + s.x - X, y = j + v2 + s.y - Y, d = (x * x + y * y) * s.f; if (d < a) { b = a; B0 = dx; B1 = dy; a = d; A = s; dx = x; dy = y; } else if (d < b) { b = d; B0 = x; B1 = y; } }
+      const L = Math.hypot(B0 - dx, B1 - dy) || 1, fino = v(px / S * 256, py / S * 256, 256), g = v(px / S * 512, py / S * 512, 512), d = (((B0 + dx) / 2 * (B0 - dx) + (B1 + dy) / 2 * (B1 - dy)) / L - .10) * c + (fino - .5) * .002, mu = v(px / S * 11, py / S * 11, 11);
+      if (d <= 0) { const m = .20 + .20 * g; q[0] = m * 1.10; q[1] = m * (.94 + .08 * mu); q[2] = m * .74; q[3] = .12 + .14 * fino; return; }
+      const e = Math.min(1, d / .011), al = Math.sqrt(1 - (1 - e) * (1 - e)), m = A.m * (.66 + .34 * al) * (.94 + .12 * fino); q[0] = m * A.t[0]; q[1] = m * A.t[1]; q[2] = m * A.t[2]; q[3] = cl(.28 + .46 * al + A.z - dx * c * A.u - dy * c * A.w + (g - .5) * .05); }; }
+};
 const fundo = (c, m, t) => { c.fillStyle = cor(m, t); c.fillRect(0, 0, M, M); };
 const GRAO = [.13, .10, .09, .13, .10, .10, .12, 0, .26];        // aspereza de cada camada
 
 export async function pavimentos(small, tick) {
-  const S = small ? 384 : 768, cv = document.createElement('canvas'), D = new Uint8Array(S * S * 4 * CAMADAS.length); cv.width = cv.height = S;
+  const S = small ? 512 : 1024, NC = CAMADAS.length, cv = document.createElement('canvas'), D = new Uint8Array(S * S * 4 * NC); cv.width = cv.height = S;
   const c = cv.getContext('2d', { willReadFrequently: true });
-  for (let k = 0; k < CAMADAS.length; k++) {
+  for (let k = 0; k < NC; k++) {
+    if (PONTO[k]) { const f = PONTO[k](S), q = [0, 0, 0, 0], o = k * S * S * 4, F = new Float32Array(S * S * 3), s = [0, 0, 0]; for (let y = 0, i = 0; y < S; y++) { for (let x = 0; x < S; x++, i++) { f(x, y, q); D[o + i * 4 + 3] = q[3] * 255 + .5; for (let j = 0; j < 3; j++) s[j] += F[i * 3 + j] = q[j]; } if (y % 256 === 255) await tick(); }
+      for (let j = 0; j < 3; j++) { const m = 128 * S * S / s[j]; for (let i = 0; i < S * S; i++) D[o + i * 4 + j] = cl(F[i * 3 + j] * m, 0, 255); } continue; }
     c.setTransform(S / M, 0, 0, S / M, 0, 0); CAMADAS[k](c);
     const p = c.getImageData(0, 0, S, S).data, o = k * S * S * 4, m = [1, 1, 1], g = GRAO[k]; let v = 7919 + k;
     if (g) { const s = [0, 0, 0]; for (let i = 0; i < p.length; i += 4) { s[0] += p[i]; s[1] += p[i + 1]; s[2] += p[i + 2]; } for (let i = 0; i < 3; i++) m[i] = 128 * S * S / s[i]; }
     for (let i = 0; i < p.length; i += 4) { v = Math.imul(v, 1103515245) + 12345 | 0; const n = 1 + ((v >>> 16 & 255) / 255 - .5) * 2 * g; for (let j = 0; j < 3; j++) D[o + i + j] = Math.min(255, p[i + j] * m[j] * n); D[o + i + 3] = 255; }
     if (k % 3 === 2) await tick();
   }
-  const t = new THREE.DataArrayTexture(D, S, S, CAMADAS.length); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = small ? 2 : 4; t.needsUpdate = true;
+  const t = new THREE.DataArrayTexture(D, S, S, NC); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = small ? 2 : 8; t.needsUpdate = true;
   return t;
 }

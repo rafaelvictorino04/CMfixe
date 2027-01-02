@@ -127,12 +127,12 @@ export const roadMaterial = off => {
       float ax=abs(vA.x), e=vA.z-ax, L=8.; vec2 uv=mat2(.92,.39,-.39,.92)*vP;
       if(k==1.||k==21.||k==23.||k==27.) L=0.; else if(k==3.||k==13.) L=1.; else if(k==18.||k==25.) L=2.; else if(k==7.||k==16.||k==24.) L=3.; else if(k==22.){ L=4.; uv=vA.xy; } else if(k==19.||k==26.){ L=5.; uv=vA.xy; }
       if(k==25.&&vA.w>1.5) uv*=vA.w;   // pedra mais miúda
-      vec3 tx=texture(uT,vec3(uv/4.8,L)).rgb*2., mk=texture(uT,vec3(mat2(.6,.8,-.8,.6)*vP/17.,7.)).rgb; float ma=.86+.28*mk.g, rod=smoothstep(.55,0.,abs(ax-vA.z*.5)-.2);
+      bool fiada=k==1.&&e>0.&&e<.1143; vec2 ux=dFdx(uv)/4.8, uy=dFdy(uv)/4.8; if(fiada) uv=vec2(vA.y,e); vec3 tx=textureGrad(uT,vec3(uv/4.8,L),ux,uy).rgb*2., mk=texture(uT,vec3(mat2(.6,.8,-.8,.6)*vP/17.,7.)).rgb; float ma=.86+.28*mk.g, rod=smoothstep(.55,0.,abs(ax-vA.z*.5)-.2);
       if(k==0.||k==5.){ c*=tx*ma; c*=1.-.09*rod; c*=1.-.16*smoothstep(.5,0.,e);
         if(k>4.){ c*=1.-.55*fm*(1.-mk.r); c*=mix(vec3(1.),vec3(.80,.80,.81),step(.5,mk.b)*step(.3,e)*.7); c*=.95+.1*mix(mk.g,vn(vP*.05),.6); }
         else { float line=ln(vA.x,.06,w)*step(fract(vA.y/7.),.5), ed=ln(e-.32,.06,w); c=mix(c,vec3(.80),max(line,ed)*vA.w*.9*(1.-smoothstep(.15,.6,w))); }
-      } else if(L==0.){ c*=tx*ma; if(k==1.||k==21.){ c*=1.-.07*rod; c*=1.-.12*smoothstep(.35,0.,e); }
-        float mu=(k==21.?.85:k==27.?0.:.30)*smoothstep(.40,.66,mk.g+.22*smoothstep(1.1,0.,e)); c=mix(c,vec3(.105,.125,.055),mu*(1.-smoothstep(.50,.86,tx.g))*.9); if(k==21.) c=mix(c,c*vec3(.86,.92,.72),mu*.6);
+      } else if(L==0.){ c*=tx*mix(ma,1.,.35)*vec3(.88,.94,1.); if(k==1.||k==21.){ c*=1.-.07*rod; c*=1.-.12*smoothstep(.35,0.,e); }
+        float mu=(k==21.?.95:k==27.?0.:.62)*smoothstep(.40,.66,mk.g+.22*smoothstep(1.1,0.,e)); c=mix(c,vec3(.105,.125,.055),mu*(1.-smoothstep(.50,.86,tx.g))*.9); if(k==21.) c=mix(c,c*vec3(.86,.92,.72),mu*.6);
       } else if(k==2.){ c*=.82+.3*vn(vP*1.3)+.12*vn(vP*7.)*fm; c=mix(c,vec3(.33,.36,.17),(1.-smoothstep(.15,.5,ax))*.55*mk.g); c*=1.-.15*rod;
       } else if(k==3.){ c*=tx*(.90+.18*mk.g); c=mix(c,c*vec3(.74,.68,.58),.5*smoothstep(.52,.80,mk.g));
       } else if(k==4.||k==6.){ vec2 g=vP*2.5, f=abs(fract(g)-.5); c*=(.90+.12*h21(floor(g))*fm)*ma; c*=1.-.3*fd*smoothstep(.465,.49,max(f.x,f.y));
@@ -163,11 +163,11 @@ export const roadMaterial = off => {
       { float lu=dot(tx,vec3(.333)); pvR=k==0.||k==5.||k==10.?.74:k==1.||k==27.||k==23.?mix(.60,.36,rod):k==3.||k==13.?.40:k==2.?.95:k==17.||k==8.?.88:k==12.?.55:k==15.||k==20.||k==6.?.52:k==4.?.45:k==19.||k==26.?.7:.72; pvR+=.30*(1.-smoothstep(.45,.8,lu))+.22*(mk.g-.5); pvK=mix(.35,1.,smoothstep(.45,.8,lu)); }
       #endif
       #ifdef P_NOR
-      { float nl=11.,nf=.6; pvU=vP/2.4; if(L<7.){ nl=L; pvU=uv/4.8; nf=1.; } else if(k==0.||k==5.||k==10.){ nl=8.; pvU=uv/4.8; nf=1.; } else if(k==17.||k==2.){ nl=14.; pvU=vP/1.3; nf=k==2.?.6:1.; }
-        vec4 nt=texture(uNM,vec3(pvU,nl)); pvM=(nt.xy*2.-1.)*nf; c*=mix(1.,nt.z,.35*min(nf,1.)); }
+      { float nl=11.,nf=.6,gN=0.; pvU=vP/2.4; if(L<7.){ nl=L; pvU=uv/4.8; nf=1.; gN=1.; } else if(k==0.||k==5.||k==10.){ nl=8.; pvU=uv/4.8; nf=1.; } else if(k==17.||k==2.){ nl=14.; pvU=vP/1.3; nf=k==2.?.6:1.; }
+        vec4 nt=gN>0.?textureGrad(uNM,vec3(pvU,nl),ux,uy):texture(uNM,vec3(pvU,nl)); pvM=(nt.xy*2.-1.)*nf*(1.+.45*gN); c*=mix(1.,nt.z,(.35+.4*gN)*min(nf,1.)); }
       #endif
       // fotografias (CC0): só alcatrão, pedra dos passeios e das ruas, e terra. A cor média é neutra: dão grão e desgaste, não mudam a cor
-      if(uVc>.5&&(k==0.||k==5.||k==10.||L<4.||k==2.||k==12.)){ float fl=1.,fs=.7; if(k==0.||k==5.||k==10.){ fl=0.; fU=vP/2.6; fs=1.; } else if(k==2.){ fl=2.; fU=vP/2.1; fs=.9; } else if(k==12.) { fU=vP/1.3; fs=.5; } else fU=uv/1.15;
+      if(uVc>.5&&(k==0.||k==5.||k==10.||k==2.||L==2.||L==3.||k==12.)){ float fl=1.,fs=.7; if(k==0.||k==5.||k==10.){ fl=0.; fU=vP/2.6; fs=1.; } else if(k==2.){ fl=2.; fU=vP/2.1; fs=.9; } else if(k==12.) { fU=vP/1.3; fs=.5; } else fU=uv/1.15;
         vec3 A=texture(uFA,vec3(fU,fl)).rgb*2., B=texture(uFA,vec3(mat2(.8,.6,-.6,.8)*fU*.31+.4,fl)).rgb*2.; A=vec3(dot(mix(A,A*B,.45),vec3(.333))); if(fl<.5) A=max(mix(vec3(1.),A,.75),vec3(.80)); c*=mix(vec3(1.),A,fs)*(fl<.5?1.:1.05); vec3 Nr=texture(uFN,vec3(fU,fl)).rgb; fM=vec2(Nr.x*2.-1.,1.-Nr.y*2.)*fs*(fl<.5?.7:1.5);
       #ifdef P_RUG
         pvR=clamp(pvR*mix(1.,Nr.z*1.3,.6),.1,1.);
